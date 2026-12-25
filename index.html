@@ -20,14 +20,14 @@
   const key = await crypto.subtle.importKey('raw', Uint8Array.from(atob(k.replace(/-/g, '+').replace(/_/g, '/') + '=='), c => c.charCodeAt(0)), 'AES-GCM', false, ['decrypt']);
   const nap = ms => new Promise(r => setTimeout(r, ms));
   const get = async n => { for (let i = 0; ; i++) try { const r = await fetch(n + '.bin'); if (!r.ok) throw r.status; const b = new Uint8Array(await r.arrayBuffer()); return await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.subarray(0, 12) }, key, b.subarray(12)); } catch (e) { if (i > 3) throw e; await nap(500 * (i + 1)); } };
-  const core = JSON.parse(new TextDecoder().decode(await get('afc52018994c6c')));
+  const core = JSON.parse(new TextDecoder().decode(await get('525733f38b41b6')));
   const urls = {}, wait = {};
-  const load = p => wait[p] || (wait[p] = get(core.map[p]).then(b => urls[p] = URL.createObjectURL(new Blob([b], { type: p.endsWith('mp4') ? 'video/mp4' : 'image/jpeg' }))));
-  window.file = p => p.endsWith('mp4') ? load(p) : urls[p] || '';
+  const load = p => wait[p] || (wait[p] = get(core.map[p]).then(b => urls[p] = URL.createObjectURL(new Blob([b], { type: p.endsWith('mp4') ? 'video/mp4' : p.endsWith('webp') ? 'image/webp' : 'image/jpeg' }))));
+  window.file = p => p.endsWith('jpg') ? urls[p] || '' : load(p);
   const run = s => { const e = document.createElement('script'); e.textContent = s; document.body.append(e); };
   const all = Object.keys(core.map), pics = all.filter(p => p.endsWith('jpg')), q = [...pics];
   const worker = async () => { while (q.length) await load(q.shift()).catch(() => { }); };
-  window.READY = Promise.all([1, 2, 3, 4, 5, 6].map(worker)).then(() => { core.late.forEach(run); (async () => { for (const p of all) if (p.endsWith('mp4')) await load(p).catch(() => { }); })(); });
+  window.READY = Promise.all([1, 2, 3, 4, 5, 6].map(worker)).then(() => { core.late.forEach(run); (async () => { for (const x of ['webp', 'mp4']) for (const p of all) if (p.endsWith(x)) await load(p).catch(() => { }); })(); });
   const st = document.createElement('style'); st.textContent = core.css; document.head.append(st);
   document.title = core.title; document.body.innerHTML = core.body; core.first.forEach(run);
 })().catch(() => { });
